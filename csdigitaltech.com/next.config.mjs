@@ -39,6 +39,24 @@ const nextConfig = {
         destination: 'https://calendar.app.google/5WqZQDXD559r7Am1A',
         permanent: false,
       },
+      // Retired catalog pages. Pricing now lives on the marketing plan builder.
+      ...[
+        '/marketing/pricing',
+        '/marketing/services',
+        '/marketing/services/:path*',
+        '/marketing/seo',
+        '/marketing/meta-ads',
+        '/marketing/google-ads',
+        '/marketing/instagram-growth',
+        '/marketing/email-design',
+        '/marketing/videos',
+        '/marketing/static-ads',
+        '/marketing/video-ads',
+      ].map((source) => ({
+        source,
+        destination: '/marketing',
+        permanent: true,
+      })),
       // Retired portfolio projects: send old links (and their search rankings) to the portfolio index.
       ...[
         'vehicle-booking',

@@ -179,17 +179,11 @@ export default function HelpCenter() {
             Explore our services
           </h2>
           <p className="text-gray-600 mb-4">
-            Learn more about what each service includes, or compare plans before you decide.
+            Build a plan, or read the policies before you start.
           </p>
           <ul className="grid gap-2 sm:grid-cols-2 text-red-600">
-            <li><Link href="/marketing/pricing" className="hover:underline">Pricing and plans</Link></li>
-            <li><Link href="/marketing/meta-ads" className="hover:underline">Meta Ads management</Link></li>
-            <li><Link href="/marketing/google-ads" className="hover:underline">Google Ads management</Link></li>
-            <li><Link href="/marketing/seo" className="hover:underline">SEO services</Link></li>
-            <li><Link href="/marketing/instagram-growth" className="hover:underline">Instagram growth</Link></li>
-            <li><Link href="/marketing/static-ads" className="hover:underline">Static ads</Link></li>
-            <li><Link href="/marketing/video-ads" className="hover:underline">Video ads</Link></li>
-            <li><Link href="/marketing/email-design" className="hover:underline">Email design</Link></li>
+            <li><Link href="/marketing#build-your-plan" className="hover:underline">Build your plan</Link></li>
+            <li><Link href="/marketing/contact" className="hover:underline">Contact</Link></li>
             <li><Link href="/marketing/terms" className="hover:underline">Terms of Service</Link></li>
             <li><Link href="/marketing/privacy" className="hover:underline">Privacy Policy</Link></li>
           </ul>

@@ -70,16 +70,6 @@ export const STATIC_SITEMAP_ROUTES: SitemapRoute[] = [
 
   // Digital marketing (/marketing)
   high('/marketing'),
-  high('/marketing/pricing'),
-  high('/marketing/services'),
-  high('/marketing/services/posts'),
-  high('/marketing/services/videos'),
-  high('/marketing/seo'),
-  high('/marketing/meta-ads'),
-  high('/marketing/google-ads'),
-  high('/marketing/instagram-growth'),
-  high('/marketing/email-design'),
-  high('/marketing/videos'),
   normal('/marketing/about'),
   normal('/marketing/blog'),
   normal('/marketing/contact'),

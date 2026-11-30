@@ -20,7 +20,7 @@ export default function CheckoutSuccessPage() {
     const parsed = parseOrderData(localStorage.getItem(ORDER_DATA_STORAGE_KEY))
     setChecked(true)
     if (!parsed) {
-      router.replace('/marketing/pricing')
+      router.replace('/marketing')
       return
     }
     setOrder(parsed)

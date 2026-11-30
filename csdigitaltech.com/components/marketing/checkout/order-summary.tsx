@@ -63,15 +63,19 @@ export function OrderSummary({ selectedServices, onRemoveService }: OrderSummary
                   ) : null}
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <p className="text-sm font-semibold text-gray-900 tabular-nums">${total.toFixed(2)}</p>
-                  <button
-                    type="button"
-                    onClick={() => onRemoveService(service.id)}
-                    className="text-[#6B7280] hover:text-red-600 transition-colors p-0.5"
-                    aria-label={`Remove ${service.name}`}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                  <p className="text-sm font-semibold text-gray-900 tabular-nums">
+                    {total === 0 ? 'Included' : `$${total.toFixed(2)}`}
+                  </p>
+                  {total > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => onRemoveService(service.id)}
+                      className="text-[#6B7280] hover:text-red-600 transition-colors p-0.5"
+                      aria-label={`Remove ${service.name}`}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  ) : null}
                 </div>
               </div>
             )
@@ -98,7 +102,7 @@ export function OrderSummary({ selectedServices, onRemoveService }: OrderSummary
             : 'bg-[#DC2626] hover:bg-[#B91C1C] text-white shadow-sm hover:shadow-md',
         ].join(' ')}
       >
-        Submit Request
+        Continue
         <ArrowRight className="w-4 h-4" />
       </button>
       {selectedServices.length === 0 && (

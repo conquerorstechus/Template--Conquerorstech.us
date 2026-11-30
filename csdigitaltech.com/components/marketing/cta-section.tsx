@@ -36,7 +36,7 @@ export function CTASection() {
 
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-          <Link href="/marketing/pricing">
+          <Link href="/marketing#build-your-plan">
             <Button size="lg" className="bg-white text-gray-900 hover:bg-gray-50 px-10 py-7 text-lg font-bold shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105">
               Get Started Now
               <ArrowRight className="ml-2 w-5 h-5" />

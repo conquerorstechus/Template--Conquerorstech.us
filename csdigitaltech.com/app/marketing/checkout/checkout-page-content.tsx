@@ -1,327 +1,259 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Button } from '@/components/marketing/ui/button'
-import { ArrowLeft, ShoppingCart } from 'lucide-react'
-import { ServiceCard, type SelectedService } from '@/components/marketing/checkout/service-card'
+import { useRouter } from 'next/navigation'
+import { ArrowLeft, ArrowRight, Check, Minus, Plus } from 'lucide-react'
 import { OrderSummary } from '@/components/marketing/checkout/order-summary'
 import { usePersistedCheckoutCart } from '@/hooks/marketing/use-persisted-checkout-cart'
+import { buildPlanCartLines, planCatalogId, readPlanSelection } from '@/components/marketing/plan-builder/plan-cart'
+import {
+  PLAN_CRM,
+  QUANTITY_LINES,
+  SEO_LEVELS,
+  formatMoney,
+  quantityPrice,
+  type QuantityLine,
+} from '@/components/marketing/plan-builder/plan-config'
 
-type CheckoutServiceConfig = {
-  id: string
-  name: string
-  description: string
-  priceRange: string
-  priceLabel: string
-  type: 'dropdown' | 'button'
-  options?: string[]
-  optionPrices?: Record<string, number>
-}
-
-const CHECKOUT_PLAN_ALIASES: Record<string, string> = {
-  'SEO Services': 'SEO',
-}
-
-const CHECKOUT_PAGE_SERVICES: CheckoutServiceConfig[] = [
-  {
-    id: 'social-posts',
-    name: 'Social Media Posts',
-    description: 'Static social media posts created and published monthly.',
-    priceRange: '$99 – $199',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['4 posts', '8 posts', '12 posts'],
-    optionPrices: { '4 posts': 99, '8 posts': 149, '12 posts': 199 },
-  },
-  {
-    id: 'instagram-stories',
-    name: 'Instagram Stories',
-    description: 'Single-image Instagram stories.',
-    priceRange: '$69 – $149',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['10 stories', '20 stories', '30 stories'],
-    optionPrices: { '10 stories': 69, '20 stories': 109, '30 stories': 149 },
-  },
-  {
-    id: 'carousel-posts',
-    name: 'Carousel Posts',
-    description: '3–5 slide carousel posts.',
-    priceRange: '$10 – $50',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['2 carousel', '5 carousels', '10 carousels'],
-    optionPrices: { '2 carousel': 10, '5 carousels': 25, '10 carousels': 50 },
-  },
-  {
-    id: 'short-form-videos',
-    name: 'Videos',
-    description: '20–60 second TikTok, Reels, and Shorts videos.',
-    priceRange: '$199 – $499',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['4 videos', '8 videos', '12 videos'],
-    optionPrices: { '4 videos': 199, '8 videos': 349, '12 videos': 499 },
-  },
-  {
-    id: 'instagram-growth',
-    name: 'Instagram Growth',
-    description: 'Real targeted Instagram followers through manual engagement.',
-    priceRange: '$149',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['1 package'],
-    optionPrices: { '1 package': 149 },
-  },
-  {
-    id: 'meta-ads',
-    name: 'Meta Ads Management',
-    description: 'Facebook & Instagram ads management for leads and sales.',
-    priceRange: '$499',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['1 campaign'],
-    optionPrices: { '1 campaign': 499 },
-  },
-  {
-    id: 'google-ads',
-    name: 'Google Ads Management',
-    description: 'Google ads management for lead generation.',
-    priceRange: '$499',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['1 campaign'],
-    optionPrices: { '1 campaign': 499 },
-  },
-  {
-    id: 'managed-seo',
-    name: 'SEO',
-    description: 'Improve rankings, grow organic traffic, and execute SEO strategy.',
-    priceRange: '$499 – $1,999',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['$499', '$999', '$1,499', '$1,999'],
-    optionPrices: { '$499': 499, '$999': 999, '$1,499': 1499, '$1,999': 1999 },
-  },
-  {
-    id: 'email-design',
-    name: 'Email Design',
-    description: 'Email campaigns and automation design.',
-    priceRange: '$149 – $549',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['2 emails', '4 emails', '6 emails'],
-    optionPrices: { '2 emails': 149, '4 emails': 349, '6 emails': 549 },
-  },
-  {
-    id: 'seo-blog',
-    name: 'SEO Blog Posts',
-    description: 'SEO optimized 1000-word blog posts.',
-    priceRange: '$99 – $379',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['1 post', '2 posts', '4 posts'],
-    optionPrices: { '1 post': 99, '2 posts': 199, '4 posts': 379 },
-  },
-  {
-    id: 'seo-backlinks',
-    name: 'SEO Backlinks',
-    description: 'High-quality backlinks to improve rankings.',
-    priceRange: '$249 – $1,399',
-    priceLabel: '/ month',
-    type: 'dropdown',
-    options: ['3 backlinks', '6 backlinks', '12 backlinks'],
-    optionPrices: { '3 backlinks': 249, '6 backlinks': 699, '12 backlinks': 1399 },
-  },
-]
-
-function slugCatalogId(plan: string) {
-  return `pricing-${plan
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')}`
-}
-
-function matchCheckoutService(planDecoded: string): CheckoutServiceConfig | undefined {
-  const target = CHECKOUT_PLAN_ALIASES[planDecoded] ?? planDecoded
-  return CHECKOUT_PAGE_SERVICES.find((s) => s.name === target || s.name === planDecoded)
-}
-
-function resolvePackageLabel(
-  svc: CheckoutServiceConfig | undefined,
-  price: number,
-  optionDecoded: string | undefined,
-): string {
-  if (optionDecoded?.trim()) return optionDecoded.trim()
-  if (svc?.optionPrices) {
-    const entry = Object.entries(svc.optionPrices).find(([, p]) => p === price)
-    if (entry) return entry[0]
-  }
-  return `$${price}/mo`
+function QuantityControl({
+  line,
+  quantity,
+  onChange,
+}: {
+  line: QuantityLine
+  quantity: number
+  onChange: (next: number) => void
+}) {
+  return (
+    <div className="inline-flex items-center rounded-full border border-gray-200 bg-white">
+      <button
+        type="button"
+        className="flex h-9 w-9 items-center justify-center text-gray-700 disabled:text-gray-300"
+        onClick={() => onChange(quantity - line.step)}
+        disabled={quantity <= line.min}
+        aria-label={`Decrease ${line.name}`}
+      >
+        <Minus className="h-4 w-4" />
+      </button>
+      <span className="min-w-[7.5rem] text-center text-sm font-semibold text-gray-900">
+        {quantity.toLocaleString('en-US')} / month
+      </span>
+      <button
+        type="button"
+        className="flex h-9 w-9 items-center justify-center text-gray-700 disabled:text-gray-300"
+        onClick={() => onChange(quantity + line.step)}
+        disabled={quantity >= line.max}
+        aria-label={`Increase ${line.name}`}
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+    </div>
+  )
 }
 
 export function CheckoutPageContent() {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const { lines, removeLine: handleRemoveService, addOrMergeLine, hydrated } = usePersistedCheckoutCart()
-  const [queryConsumed, setQueryConsumed] = useState(false)
-  const [cartBounce, setCartBounce] = useState(false)
-
-  const selectedCount = useMemo(
-    () => lines.reduce((sum, line) => sum + (line.lineQty ?? 1), 0),
-    [lines],
+  const { lines, setLines, hydrated } = usePersistedCheckoutCart()
+  const [quantities, setQuantities] = useState<Record<string, number | null>>(() =>
+    Object.fromEntries(QUANTITY_LINES.map((line) => [line.id, null])),
   )
+  const [seoLevelId, setSeoLevelId] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    if (!hydrated || queryConsumed) return
-
-    const plan = searchParams.get('plan')
-    const priceStr = searchParams.get('price')
-    if (plan == null || priceStr == null) return
-
-    const price = Number(priceStr)
-    if (!Number.isFinite(price)) return
-
-    const decodedPlan = decodeURIComponent(plan).trim()
-    const optionRaw = searchParams.get('option') ?? searchParams.get('package')
-    const optionDecoded = optionRaw ? decodeURIComponent(optionRaw) : undefined
-    const svc = matchCheckoutService(decodedPlan)
-    let packageLabel = resolvePackageLabel(svc, price, optionDecoded)
-    const qtyRaw = searchParams.get('qty')
-    if (qtyRaw && !optionDecoded) {
-      const q = Number.parseInt(qtyRaw, 10)
-      if (Number.isFinite(q) && q > 0) {
-        packageLabel = `${q} selected`
-      }
-    }
-
-    if (svc) {
-      addOrMergeLine({
-        catalogId: svc.id,
-        name: svc.name,
-        quantity: packageLabel,
-        basePrice: price,
-        lineQty: 1,
-      })
-    } else {
-      addOrMergeLine({
-        catalogId: slugCatalogId(decodedPlan),
-        name: decodedPlan,
-        quantity: packageLabel,
-        basePrice: price,
-        lineQty: 1,
-      })
-    }
-
-    setQueryConsumed(true)
-    router.replace('/marketing/checkout', { scroll: false })
-  }, [hydrated, queryConsumed, searchParams, router, addOrMergeLine])
+    if (!hydrated || ready) return
+    const selection = readPlanSelection(lines)
+    setQuantities(selection.quantities)
+    setSeoLevelId(selection.seoLevelId)
+    setReady(true)
+  }, [hydrated, ready, lines])
 
   useEffect(() => {
-    if (selectedCount <= 0) return
-    setCartBounce(true)
-    const t = window.setTimeout(() => setCartBounce(false), 300)
-    return () => window.clearTimeout(t)
-  }, [selectedCount])
+    if (!ready) return
+    setLines(buildPlanCartLines(quantities, seoLevelId))
+  }, [ready, quantities, seoLevelId, setLines])
 
-  const handleAddService = (service: SelectedService) => {
-    const catalogId = service.catalogId ?? service.id
-    const lineQty = service.lineQty ?? 1
-    addOrMergeLine({
-      catalogId,
-      name: service.name,
-      quantity: service.quantity,
-      basePrice: service.basePrice,
-      lineQty,
-    })
+  const selectedSeo = SEO_LEVELS.find((level) => level.id === seoLevelId) ?? null
+  const paidTotal = lines.reduce((sum, line) => sum + line.basePrice * (line.lineQty ?? 1), 0)
+  const canContinue = lines.some((line) => line.basePrice > 0)
+
+  function setQuantity(id: string, quantity: number | null) {
+    setQuantities((current) => ({ ...current, [id]: quantity }))
+  }
+
+  function removeLine(id: string) {
+    const quantityLine = QUANTITY_LINES.find((line) => planCatalogId(line.name) === id)
+    if (quantityLine) {
+      setQuantity(quantityLine.id, null)
+      return
+    }
+    const seo = SEO_LEVELS.find((level) => planCatalogId(`SEO — ${level.name}`) === id)
+    if (seo) setSeoLevelId(null)
   }
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <div className="pt-10 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+      <div className="px-4 pb-28 pt-10 sm:px-6 lg:px-8 lg:pb-20">
+        <div className="mx-auto max-w-7xl">
           <Link
-            href="/marketing/pricing"
-            className="inline-flex items-center gap-2 text-[#DC2626] hover:text-[#B91C1C] mb-8 transition-colors"
+            href="/marketing#build-your-plan"
+            className="mb-8 inline-flex items-center gap-2 text-[#DC2626] transition-colors hover:text-[#B91C1C]"
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Pricing
+            <ArrowLeft className="h-4 w-4" />
+            Back to your plan
           </Link>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            <div className="lg:col-span-2">
-              <div className="mb-8">
-                <h1 className="text-4xl font-bold text-gray-900 mb-2">Select Services</h1>
-                <p className="text-lg text-[#6B7280] mb-4">Pick your services, cancel anytime.</p>
+          <div className="mb-8 max-w-3xl">
+            <h1 className="mb-2 text-4xl font-bold text-gray-900">Checkout</h1>
+            <p className="text-lg text-[#6B7280]">
+              This is the plan from the builder. Change a line if you need to, then continue. Monthly, cancel anytime.
+            </p>
+          </div>
 
-                <div className="space-y-2 mb-8">
-                  <div className="flex items-start gap-3">
-                    <span className="text-[#DC2626] font-bold mt-1">•</span>
-                    <span className="text-sm text-[#6B7280]">
-                      Top Digital Marketing Services in one platform
-                    </span>
+          <div className="grid items-start gap-8 lg:grid-cols-3">
+            <div className="space-y-4 lg:col-span-2">
+              {QUANTITY_LINES.map((line) => {
+                const quantity = quantities[line.id]
+                const selected = quantity != null
+                const price = selected ? quantityPrice(line, quantity) : line.basePrice
+                return (
+                  <article
+                    key={line.id}
+                    className={[
+                      'rounded-2xl border bg-white p-5 shadow-sm',
+                      selected ? 'border-[#DC2626]' : 'border-gray-200',
+                    ].join(' ')}
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <label className="flex min-w-0 flex-1 cursor-pointer gap-3">
+                        <input
+                          type="checkbox"
+                          className="mt-1 h-4 w-4 accent-[#DC2626]"
+                          checked={selected}
+                          onChange={(event) => setQuantity(line.id, event.target.checked ? line.min : null)}
+                        />
+                        <span>
+                          <span className="block font-semibold text-gray-900">{line.name}</span>
+                          <span className="mt-1 block text-sm leading-relaxed text-[#6B7280]">{line.description}</span>
+                          {line.note ? <span className="mt-1 block text-xs text-[#6B7280]">{line.note}</span> : null}
+                        </span>
+                      </label>
+                      <div className="flex flex-col items-start gap-3 sm:items-end">
+                        <p className="text-lg font-bold text-gray-900">
+                          {formatMoney(price)}
+                          <span className="text-sm font-medium text-[#6B7280]">/mo</span>
+                        </p>
+                        {selected ? (
+                          <QuantityControl
+                            line={line}
+                            quantity={quantity}
+                            onChange={(next) => setQuantity(line.id, next)}
+                          />
+                        ) : (
+                          <p className="text-xs font-medium uppercase tracking-wide text-[#6B7280]">
+                            From {line.min.toLocaleString('en-US')} {line.min === 1 ? line.unitSingular : line.unit}/mo
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
+
+              <article
+                className={[
+                  'rounded-2xl border bg-white p-5 shadow-sm',
+                  seoLevelId ? 'border-[#DC2626]' : 'border-gray-200',
+                ].join(' ')}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 className="font-semibold text-gray-900">SEO</h2>
+                    <p className="mt-1 text-sm text-[#6B7280]">Pick one level.</p>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <span className="text-[#DC2626] font-bold mt-1">•</span>
-                    <span className="text-sm text-[#6B7280]">Expert marketers and creatives</span>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <span className="text-[#DC2626] font-bold mt-1">•</span>
-                    <span className="text-sm text-[#6B7280]">Trusted digital marketing solutions</span>
-                  </div>
+                  {seoLevelId ? (
+                    <button
+                      type="button"
+                      className="text-sm font-medium text-[#DC2626] hover:underline"
+                      onClick={() => setSeoLevelId(null)}
+                    >
+                      Remove
+                    </button>
+                  ) : null}
                 </div>
-              </div>
+                <div className="mt-4 grid gap-3 md:grid-cols-3">
+                  {SEO_LEVELS.map((level) => {
+                    const selected = level.id === seoLevelId
+                    return (
+                      <button
+                        key={level.id}
+                        type="button"
+                        onClick={() => setSeoLevelId(level.id)}
+                        aria-pressed={selected}
+                        className={[
+                          'rounded-xl border p-4 text-left',
+                          selected ? 'border-[#DC2626] bg-[#DC2626]/5' : 'border-gray-200 hover:border-[#DC2626]/40',
+                        ].join(' ')}
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-gray-900">{level.name}</span>
+                          {selected ? <Check className="h-4 w-4 text-[#DC2626]" /> : null}
+                        </span>
+                        <span className="mt-1 block text-sm text-[#6B7280]">{level.summary}</span>
+                        <span className="mt-2 block text-lg font-bold text-gray-900">
+                          {formatMoney(level.price)}
+                          <span className="text-sm font-medium text-[#6B7280]">/mo</span>
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+                {selectedSeo ? (
+                  <ul className="mt-4 space-y-2">
+                    {selectedSeo.activities.map((activity) => (
+                      <li key={activity} className="flex gap-2 text-sm text-[#374151]">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" />
+                        <span>{activity}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </article>
 
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 mb-8">
-                {CHECKOUT_PAGE_SERVICES.map((service) => (
-                  <ServiceCard key={service.id} {...service} onAddService={handleAddService} />
-                ))}
-              </div>
+              <article className="rounded-2xl border border-[#262152]/20 bg-[#262152] p-5 text-white">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 className="font-semibold">{PLAN_CRM.name}</h2>
+                    <p className="mt-1 text-sm text-white/80">{PLAN_CRM.description}</p>
+                  </div>
+                  <p className="shrink-0 text-sm font-semibold text-[#FFBB1B]">Included</p>
+                </div>
+              </article>
             </div>
 
-            <div className="lg:col-span-1 w-full">
-              <div className="lg:sticky lg:top-24 flex flex-col gap-4">
-                <OrderSummary selectedServices={lines} onRemoveService={handleRemoveService} />
+            <div className="lg:col-span-1">
+              <div className="lg:sticky lg:top-24">
+                <OrderSummary selectedServices={lines} onRemoveService={removeLine} />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {selectedCount > 0 && (
-        <>
-          <button
-            type="button"
-            onClick={() => router.push('/marketing/checkout/review-payment')}
-            className={[
-              'hidden sm:flex fixed bottom-6 right-6 z-40 items-center gap-2 rounded-full',
-              'bg-[#DC2626] text-white px-5 py-3 shadow-lg hover:bg-[#B91C1C] transition-all',
-              'translate-y-0 opacity-100',
-              cartBounce ? 'scale-105' : 'scale-100',
-            ].join(' ')}
-            aria-label={`Checkout (${selectedCount})`}
-          >
-            <ShoppingCart className="w-4 h-4" />
-            <span className="font-semibold">Checkout ({selectedCount})</span>
-          </button>
 
-          <button
-            type="button"
-            onClick={() => router.push('/marketing/checkout/review-payment')}
-            className={[
-              'sm:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-center gap-2',
-              'bg-[#DC2626] text-white px-4 py-3 shadow-[0_-6px_20px_rgba(15,23,42,0.18)]',
-              'transition-all',
-              cartBounce ? 'scale-[1.01]' : 'scale-100',
-            ].join(' ')}
-            aria-label={`Checkout (${selectedCount})`}
-          >
-            <ShoppingCart className="w-4 h-4" />
-            <span className="font-semibold">Checkout ({selectedCount})</span>
-          </button>
-        </>
-      )}
+      {canContinue ? (
+        <button
+          type="button"
+          onClick={() => router.push('/marketing/checkout/review-payment')}
+          className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-4 bg-[#DC2626] px-4 py-3 text-white shadow-[0_-6px_20px_rgba(15,23,42,0.18)] lg:hidden"
+        >
+          <span className="text-lg font-bold">{formatMoney(paidTotal)}/mo</span>
+          <span className="inline-flex items-center gap-2 font-semibold">
+            Continue
+            <ArrowRight className="h-4 w-4" />
+          </span>
+        </button>
+      ) : null}
     </main>
   )
 }

@@ -1,0 +1,162 @@
+{
+  "crm": {
+    "name": "CRM",
+    "detail": "Included with your plan",
+    "description": "Leads from ads, forms, and outreach are kept in one place.",
+    "price": 0
+  },
+  "lines": [
+    {
+      "id": "flyers",
+      "name": "Social Media Flyers",
+      "description": "Designed flyers in your branding, ready to post. Starts at 4 per month.",
+      "unit": "flyers",
+      "unitSingular": "flyer",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "basePrice": 99,
+      "extraStepPrice": 20
+    },
+    {
+      "id": "fb-groups",
+      "name": "Posting Flyers in Facebook Groups",
+      "description": "We post your flyers in relevant local Facebook groups. Starts at 4 per month.",
+      "unit": "posts",
+      "unitSingular": "post",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "basePrice": 49,
+      "extraStepPrice": 15
+    },
+    {
+      "id": "whatsapp-groups",
+      "name": "Posting Flyers in Local WhatsApp Groups",
+      "description": "We share your flyers in local WhatsApp groups. Starts at 4 per month.",
+      "unit": "posts",
+      "unitSingular": "post",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "basePrice": 49,
+      "extraStepPrice": 15
+    },
+    {
+      "id": "videos",
+      "name": "Social Media Videos",
+      "description": "Short-form videos for Reels, TikTok, and Shorts. Starts at 2 per month.",
+      "unit": "videos",
+      "unitSingular": "video",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "basePrice": 99,
+      "extraStepPrice": 40
+    },
+    {
+      "id": "meta-ads",
+      "name": "Paid Ads — Meta",
+      "description": "Facebook and Instagram campaign setup, testing, and monthly optimization.",
+      "unit": "campaigns",
+      "unitSingular": "campaign",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "basePrice": 99,
+      "extraStepPrice": 50,
+      "note": "Management fee only. Ad spend is paid directly to Meta."
+    },
+    {
+      "id": "google-ads",
+      "name": "Paid Ads — Google",
+      "description": "Search campaign setup, testing, and monthly optimization.",
+      "unit": "campaigns",
+      "unitSingular": "campaign",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "basePrice": 99,
+      "extraStepPrice": 50,
+      "note": "Management fee only. Ad spend is paid directly to Google."
+    },
+    {
+      "id": "email",
+      "name": "Email Marketing",
+      "description": "On-brand campaign emails with copy and layout. Starts at 2 per month.",
+      "unit": "emails",
+      "unitSingular": "email",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "basePrice": 99,
+      "extraStepPrice": 30
+    },
+    {
+      "id": "cold-email",
+      "name": "Cold Email Outreach",
+      "description": "Researched prospects, a short personalized sequence, and replies logged in your CRM.",
+      "unit": "prospects",
+      "unitSingular": "prospect",
+      "min": 200,
+      "max": 1000,
+      "step": 100,
+      "basePrice": 99,
+      "extraStepPrice": 40
+    }
+  ],
+  "seo": [
+    {
+      "id": "seo-1",
+      "name": "Level 1",
+      "price": 99,
+      "summary": "Foundation",
+      "activities": [
+        "Keyword research for your core services and locations",
+        "Google Business Profile setup and optimization",
+        "On-page SEO for up to 5 pages (titles, descriptions, headings)",
+        "Technical check: indexation, sitemap, and mobile usability",
+        "Monthly ranking and traffic snapshot"
+      ]
+    },
+    {
+      "id": "seo-2",
+      "name": "Level 2",
+      "price": 199,
+      "summary": "Growth",
+      "activities": [
+        "Keyword research for your core services and locations",
+        "Google Business Profile optimization",
+        "On-page SEO for up to 10 pages",
+        "Technical check and priority fixes",
+        "2 SEO blog posts written and optimized",
+        "Internal linking recommendations",
+        "Local citation cleanup",
+        "3 outreach backlinks from real sites",
+        "Competitor keyword gap review",
+        "Monthly ranking, traffic, and action report"
+      ]
+    },
+    {
+      "id": "seo-3",
+      "name": "Level 3",
+      "price": 299,
+      "summary": "Authority",
+      "activities": [
+        "Keyword research expanded to supporting topics",
+        "Google Business Profile optimization and a posting cadence",
+        "On-page SEO for up to 20 pages",
+        "Technical SEO: schema, crawl errors, and Core Web Vitals priorities",
+        "4 SEO blog posts written and optimized",
+        "Topic clusters and a monthly content calendar",
+        "Internal linking across the cluster",
+        "Local citation building",
+        "8 outreach backlinks from real sites",
+        "Competitor keyword gap review",
+        "Landing-page recommendations for conversions",
+        "Twice-monthly strategy review",
+        "Monthly ranking and traffic report"
+      ]
+    }
+  ]
+}

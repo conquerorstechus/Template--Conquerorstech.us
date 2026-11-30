@@ -1,4 +1,5 @@
 import { HeroSection } from "@/components/marketing/hero-section"
+import { PlanBuilder } from "@/components/marketing/plan-builder/plan-builder"
 import { marketingMeta } from "@/lib/marketing-metadata"
 import { SocialChannels } from "@/components/marketing/social-channels"
 import { TrustSection } from "@/components/marketing/trust-section"
@@ -15,6 +16,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen">
       <HeroSection />
+      <PlanBuilder />
       <SocialChannels />
       <TrustSection />
       <ExamplesSection />

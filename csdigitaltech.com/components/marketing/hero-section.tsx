@@ -244,8 +244,13 @@ export function HeroSection() {
 
             {/* CTA Button */}
             <div className="flex flex-col sm:flex-row gap-4 mb-8">
+              <Link href="#build-your-plan">
+                <Button size="lg" className="bg-[#FFBB1B] text-gray-900 hover:bg-white px-8 py-6 text-lg font-semibold">
+                  Build your plan
+                </Button>
+              </Link>
               <Link href={SCHEDULE_APPOINTMENT_URL} target="_blank" rel="noopener noreferrer">
-                <Button size="lg" className="bg-[#DC2626] text-gray-900 hover:bg-white px-8 py-6 text-lg font-semibold">
+                <Button size="lg" className="bg-[#DC2626] text-white hover:bg-white hover:text-gray-900 px-8 py-6 text-lg font-semibold">
                   Schedule a Free Demo Call
                 </Button>
               </Link>

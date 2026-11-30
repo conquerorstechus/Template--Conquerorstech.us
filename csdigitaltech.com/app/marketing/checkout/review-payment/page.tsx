@@ -155,7 +155,7 @@ export default function ReviewPaymentPage() {
             className="inline-flex items-center gap-2 text-[#DC2626] hover:text-[#B91C1C] mb-8 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Services
+            Back to checkout
           </Link>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8 items-stretch">

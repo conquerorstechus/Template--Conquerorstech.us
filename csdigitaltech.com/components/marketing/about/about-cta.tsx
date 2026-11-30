@@ -17,7 +17,7 @@ export function AboutCta() {
               </svg>
             </button>
           </Link>
-          <Link href="/marketing/pricing">
+          <Link href="/marketing#build-your-plan">
             <button className="border-2 border-white hover:bg-white/10 text-white px-8 py-3 text-lg rounded-lg font-semibold transition-colors">
               View Pricing
             </button>

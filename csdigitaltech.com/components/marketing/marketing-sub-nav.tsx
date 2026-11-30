@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { ServicesDropdown } from '@/components/marketing/services-dropdown'
 
 /**
  * Secondary navigation for the /marketing section. The main site header and footer
@@ -20,10 +19,9 @@ export function MarketingSubNav() {
           <Link href="/marketing#examples" className="text-[#6B7280] transition-colors hover:text-gray-900">
             Our Work
           </Link>
-          <Link href="/marketing/pricing" className="text-[#6B7280] transition-colors hover:text-gray-900">
+          <Link href="/marketing#build-your-plan" className="text-[#6B7280] transition-colors hover:text-gray-900">
             Pricing
           </Link>
-          <ServicesDropdown />
           <Link
             href="/website-audit"
             className="rounded-full bg-[#262152] px-3 py-1 font-semibold text-white transition-colors hover:bg-[#3B3489]"
@@ -31,7 +29,7 @@ export function MarketingSubNav() {
             $10 Website Audit
           </Link>
           <Link
-            href="/marketing/pricing"
+            href="/marketing#build-your-plan"
             className="rounded-lg bg-[#DC2626] px-4 py-1.5 font-semibold text-white transition-colors hover:bg-[#B91C1C]"
           >
             Get Started
