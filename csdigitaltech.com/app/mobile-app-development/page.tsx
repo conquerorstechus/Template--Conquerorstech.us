@@ -4,7 +4,7 @@ import MobileAppDevelopmentClient from './MobileAppDevelopmentClient'
 
 export const metadata = getComprehensiveMetadata(
   'Mobile App Development Florida',
-  'Mobile app development for Florida businesses. Get a reliable, easy-to-use app built for your users and your goals.'
+  'Mobile app development for Florida businesses. Get a reliable, easy-to-use app built for your users and your goals.',
   '/mobile-app-development',
   '/WebDevlopment/smartphone-with-open-pages-landing-page_52683-22969.jpg',
   [
