@@ -3,8 +3,8 @@ import StructuredData from "@/components/ui/StructuredData";
 import CustomSoftwareDevelopmentClient from "./CustomSoftwareDevelopmentClient";
 
 export const metadata = getComprehensiveMetadata(
-  "Custom Software Company in Florida",
-  "Cornerstone Digital Technologies is a leading Custom Software Development Company in Florida delivering tailored, scalable, and secure digital solutions to accelerate your business growth.",
+  "Custom Software Development Florida",
+  "Custom software development in Florida for small businesses. Get solutions built for your needs and budget.",
   "/custom-software-development-company-in-florida",
   "/WebDevlopment/1-min.webp",
   [
